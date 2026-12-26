@@ -1,0 +1,322 @@
+/* Facebook Messenger-style presentation for the existing Facebook export HTML.
+   This stylesheet does not require changes to the source HTML. */
+
+:root {
+    color-scheme: light;
+    --messenger-blue: #0084ff;
+    --messenger-received: #e4e6eb;
+    --messenger-text: #050505;
+    --messenger-muted: #8a8d91;
+    --messenger-page: #ffffff;
+}
+
+/* Page and conversation width */
+html, body {
+    background: var(--messenger-page) !important;
+    color: var(--messenger-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+._a705 {
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 12px 14px 32px;
+    box-sizing: border-box;
+}
+
+._a706 {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* Keep the export's conversation title/header, but remove per-message names */
+._a6-h {
+    display: none !important;
+}
+
+/* Remove the original export's individual card appearance */
+._a6-g,
+main > ._a6-g {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Message groups */
+.msg-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin: 7px 0 10px;
+}
+
+.msg-group.sent {
+    align-items: flex-end;
+}
+
+.msg-group.received {
+    align-items: flex-start;
+}
+
+/* Each original section becomes one message row */
+.msg {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+}
+
+.msg.sent {
+    justify-content: flex-end;
+}
+
+.msg.received {
+    justify-content: flex-start;
+}
+
+/* Bubble surface */
+.msg ._a6-p {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-block;
+    width: fit-content;
+    max-width: min(68%, 460px);
+    margin: 0 !important;
+    padding: 9px 13px !important;
+    border: 0 !important;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.38;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+
+/* Received and sent colours */
+.msg.received ._a6-p {
+    background: var(--messenger-received) !important;
+    color: var(--messenger-text) !important;
+}
+
+.msg.sent ._a6-p {
+    background: var(--messenger-blue) !important;
+    color: #fff !important;
+}
+
+/* Links remain readable in either bubble */
+.msg ._a6-p a {
+    color: inherit;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+/* Grouped bubble silhouettes: subtle joining between consecutive messages */
+.msg-group .msg ._a6-p {
+    border-radius: 18px;
+}
+
+.msg-group.received .msg:not(.is-first) ._a6-p {
+    border-top-left-radius: 6px;
+}
+
+.msg-group.received .msg:not(.is-last) ._a6-p {
+    border-bottom-left-radius: 6px;
+}
+
+.msg-group.sent .msg:not(.is-first) ._a6-p {
+    border-top-right-radius: 6px;
+}
+
+.msg-group.sent .msg:not(.is-last) ._a6-p {
+    border-bottom-right-radius: 6px;
+}
+
+/* Small Messenger-style tail on the final bubble in each sender group */
+.msg-group.received .msg.is-last ._a6-p::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    bottom: 1px;
+    width: 10px;
+    height: 11px;
+    background: var(--messenger-received);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.msg-group.sent .msg.is-last ._a6-p::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    bottom: 1px;
+    width: 10px;
+    height: 11px;
+    background: var(--messenger-blue);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+/* Hide original footer; JS exposes its text as a hover timestamp */
+.msg footer {
+    display: none !important;
+}
+
+.msg::after {
+    content: attr(data-time);
+    display: block;
+    align-self: center;
+    max-width: 100%;
+    padding: 0 8px;
+    color: var(--messenger-muted);
+    font-size: 11px;
+    line-height: 1.3;
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 140ms ease;
+}
+
+.msg:hover::after,
+.msg:focus-within::after {
+    opacity: 1;
+}
+
+/* Date separators inserted by the companion JavaScript */
+.chat-date-separator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    margin: 22px 0 14px;
+    color: var(--messenger-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+}
+
+.chat-date-separator span {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: #f0f2f5;
+}
+
+/* Images and video attachments */
+.msg ._a6-p img,
+.msg ._a6-p video,
+.msg img,
+.msg video {
+    display: block;
+    box-sizing: border-box;
+    width: auto;
+    max-width: min(100%, 340px);
+    max-height: 420px;
+    height: auto;
+    margin: 6px 0 0;
+    border-radius: 12px;
+    object-fit: contain;
+}
+
+.msg img {
+    cursor: zoom-in;
+}
+
+.msg video {
+    background: #111;
+    cursor: pointer;
+}
+
+/* Avoid applying bubble padding/colour around media-only messages */
+.msg ._a6-p:has(> div img:only-child),
+.msg ._a6-p:has(> div video:only-child) {
+    padding: 3px !important;
+}
+
+/* Fullscreen image viewer created by JavaScript */
+.img-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.94);
+    cursor: zoom-out;
+}
+
+.img-overlay img {
+    display: block;
+    max-width: 96vw;
+    max-height: 92vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 8px 36px rgba(0, 0, 0, 0.45);
+}
+
+.img-overlay-close {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    width: 42px;
+    height: 42px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    font: 28px/1 Arial, sans-serif;
+    cursor: pointer;
+}
+
+/* Mobile layout */
+@media (max-width: 600px) {
+    ._a705 {
+        padding: 8px 10px 24px;
+    }
+
+    .msg ._a6-p {
+        max-width: 82%;
+        padding: 8px 12px !important;
+        font-size: 15px;
+    }
+
+    .msg ._a6-p img,
+    .msg ._a6-p video,
+    .msg img,
+    .msg video {
+        max-width: min(72vw, 300px);
+        max-height: 360px;
+    }
+
+    .msg::after {
+        font-size: 10px;
+    }
+}
+
+/* Touch devices do not have hover: keep timestamp available when a message is tapped/focused */
+@media (hover: none) {
+    .msg:active::after,
+    .msg:focus-within::after {
+        opacity: 1;
+    }
+}
